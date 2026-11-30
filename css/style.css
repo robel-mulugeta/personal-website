@@ -638,6 +638,13 @@ img {
   font-weight: 700;
 }
 
+.investments__more {
+  margin-top: 1rem;
+  padding-left: 1.2rem;
+  font-style: italic;
+  color: var(--text-light);
+}
+
 .investments__list li::before {
   content: "*";
   position: absolute;
