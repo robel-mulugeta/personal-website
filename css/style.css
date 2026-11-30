@@ -225,6 +225,11 @@ img {
   margin-bottom: 0;
 }
 
+.about__link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .about__photo {
   position: fixed;
   top: 45%;
