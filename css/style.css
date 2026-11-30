@@ -602,6 +602,47 @@ img {
   text-underline-offset: 3px;
 }
 
+.investments {
+  max-width: 520px;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.9;
+  color: var(--text);
+  opacity: 0.8;
+}
+
+.investments__title {
+  margin-bottom: 2rem;
+}
+
+.investments__heading {
+  margin-bottom: 0.8rem;
+}
+
+.investments__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.investments__list li {
+  position: relative;
+  padding-left: 1.2rem;
+  margin-bottom: 0.6rem;
+}
+
+.investments__list li::before {
+  content: "*";
+  position: absolute;
+  left: 0;
+}
+
+.investments__highlight {
+  background: #d4ff3a;
+  padding: 0 0.2em;
+}
+
 .quotebook-page {
   width: 100%;
   min-height: 100vh;
@@ -843,7 +884,8 @@ img {
   .music-heading p,
   .collage-heading p,
   .misc-heading p,
-  .quotebook {
+  .quotebook,
+  .investments {
     font-size: 0.7rem;
   }
 }
@@ -966,7 +1008,8 @@ img {
   .music-heading p,
   .collage-heading p,
   .misc-heading p,
-  .quotebook {
+  .quotebook,
+  .investments {
     font-size: 0.65rem;
   }
 }
