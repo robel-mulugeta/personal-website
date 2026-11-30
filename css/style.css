@@ -603,7 +603,7 @@ img {
 }
 
 .investments {
-  max-width: 520px;
+  max-width: 620px;
   font-family: var(--mono);
   font-size: 0.75rem;
   font-weight: 400;
@@ -630,6 +630,12 @@ img {
   position: relative;
   padding-left: 1.2rem;
   margin-bottom: 0.6rem;
+}
+
+.investments__list a,
+.investments__name {
+  color: var(--text);
+  font-weight: 700;
 }
 
 .investments__list li::before {
