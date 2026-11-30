@@ -630,6 +630,8 @@ img {
 
 .investments__list a {
   color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .investments__list li::before {
