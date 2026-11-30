@@ -632,6 +632,12 @@ img {
   margin-bottom: 0.6rem;
 }
 
+.investments__list a,
+.investments__name {
+  color: var(--text);
+  font-weight: 700;
+}
+
 .investments__list li::before {
   content: "*";
   position: absolute;
