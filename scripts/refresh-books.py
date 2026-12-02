@@ -14,6 +14,7 @@ from urllib.request import urlopen
 PROFILE = "https://www.goodreads.com/user/show/77664693-robel"
 ENDPOINT = "https://www.goodreads.com/review/custom_widget/77664693"
 PAGE = Path(__file__).resolve().parents[1] / "books" / "index.html"
+CATEGORIES = Path(__file__).with_name("book-categories.json")
 SHELVES = ("currently-reading", "read", "to-read")
 SORTS = ("title", "author", "avg_rating", "num_pages", "date_pub", "isbn", "num_ratings")
 EXCLUDED_BOOK_IDS = {"108428", "18050143", "19484387", "205369", "25330108", "33673918", "39859874", "52979663", "635635", "66933"}
@@ -141,7 +142,9 @@ def resolve_missing_metadata(book):
 
 def refresh():
     books = load_shelves()
-    lines = ['      <ul class="investments__list">']
+    categories = json.loads(CATEGORIES.read_text(encoding="utf-8"))
+    category_by_id = {book_id: category for category, ids in categories.items() for book_id in ids}
+    sections = {category: [] for category in (*categories, "Other Books")}
     for book in sorted(books, key=lambda entry: entry["title"].casefold()):
         if "prison abolition" in " ".join(book["title"].casefold().split()):
             continue
@@ -151,11 +154,23 @@ def refresh():
             continue
         title = escape(book["title"])
         author = escape(book["author"])
-        lines.append(
-            f'        <li><a href="https://www.goodreads.com/book/show/{book_id}" target="_blank" rel="noopener">{title}</a> by {author}</li>'
+        category = category_by_id.get(book_id, "Other Books")
+        sections[category].append(
+            f'          <li><a href="https://www.goodreads.com/book/show/{book_id}" target="_blank" rel="noopener">{title}</a> by {author}</li>'
         )
-    lines.append("      </ul>")
-    print(f"Published {len(lines) - 2} of {len(books)} Goodreads books")
+
+    lines = []
+    for category, entries in sections.items():
+        if entries:
+            lines.extend([
+                '      <section class="quote-section">',
+                f'        <h2 class="quote-section__title">{escape(category)}</h2>',
+                '        <ul class="investments__list">',
+                *entries,
+                '        </ul>',
+                '      </section>',
+            ])
+    print(f"Published {sum(map(len, sections.values()))} of {len(books)} Goodreads books")
 
     page = PAGE.read_text(encoding="utf-8")
     before, rest = page.split(START, 1)
