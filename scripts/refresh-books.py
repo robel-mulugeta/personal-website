@@ -16,7 +16,7 @@ ENDPOINT = "https://www.goodreads.com/review/custom_widget/77664693"
 PAGE = Path(__file__).resolve().parents[1] / "books" / "index.html"
 SHELVES = ("currently-reading", "read", "to-read")
 SORTS = ("title", "author", "avg_rating", "num_pages", "date_pub", "isbn", "num_ratings")
-EXCLUDED_BOOK_IDS = {"18050143", "25330108", "52979663", "635635", "66933"}
+EXCLUDED_BOOK_IDS = {"18050143", "19484387", "25330108", "52979663", "635635", "66933"}
 START = "      <!-- Goodreads books start -->"
 END = "      <!-- Goodreads books end -->"
 
@@ -150,7 +150,7 @@ def refresh():
         title = escape(book["title"])
         author = escape(book["author"])
         lines.append(
-            f'        <li><a href="https://www.goodreads.com/book/show/{book_id}">{title}</a> by {author}</li>'
+            f'        <li><a href="https://www.goodreads.com/book/show/{book_id}" target="_blank" rel="noopener">{title}</a> by {author}</li>'
         )
     lines.append("      </ul>")
     print(f"Published {len(lines) - 2} of {len(books)} Goodreads books")
