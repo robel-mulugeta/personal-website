@@ -16,6 +16,7 @@ ENDPOINT = "https://www.goodreads.com/review/custom_widget/77664693"
 PAGE = Path(__file__).resolve().parents[1] / "books" / "index.html"
 SHELVES = ("currently-reading", "read", "to-read")
 SORTS = ("title", "author", "avg_rating", "num_pages", "date_pub", "isbn", "num_ratings")
+EXCLUDED_BOOK_IDS = {"18050143", "25330108", "52979663", "635635", "66933"}
 START = "      <!-- Goodreads books start -->"
 END = "      <!-- Goodreads books end -->"
 
@@ -144,7 +145,7 @@ def refresh():
     for book in sorted(books, key=lambda entry: entry["title"].casefold()):
         resolve_missing_metadata(book)
         book_id = book["id"]
-        if book_id == "18050143":  # Zero to One by Peter Thiel
+        if book_id in EXCLUDED_BOOK_IDS:
             continue
         title = escape(book["title"])
         author = escape(book["author"])
