@@ -640,24 +640,17 @@ img {
   left: 0;
 }
 
-.books h1,
-.books h2 {
+.books h1 {
   font: inherit;
 }
 
-.books__profile,
-.books section {
+.books__profile {
   margin-bottom: 2rem;
 }
 
 .books__profile a {
   text-decoration: underline;
   text-underline-offset: 3px;
-}
-
-.books h2 {
-  margin-bottom: 0.8rem;
-  font-weight: 700;
 }
 
 .books {

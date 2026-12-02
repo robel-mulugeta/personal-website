@@ -1,0 +1,40 @@
+name: Publish website
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 7,19 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Refresh Goodreads books
+        run: python3 scripts/refresh-books.py
+      - name: Prepare static site
+        run: |
+          mkdir "${RUNNER_TEMP}/website"
+          git archive HEAD | tar -x -C "${RUNNER_TEMP}/website"
+          cp books/index.html "${RUNNER_TEMP}/website/books/index.html"
+          rm -r "${RUNNER_TEMP}/website/.github" "${RUNNER_TEMP}/website/scripts"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/website
+      - uses: actions/deploy-pages@v4
+        id: deployment
