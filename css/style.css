@@ -640,6 +640,30 @@ img {
   left: 0;
 }
 
+.books h1,
+.books h2 {
+  font: inherit;
+}
+
+.books__profile,
+.books section {
+  margin-bottom: 2rem;
+}
+
+.books__profile a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.books h2 {
+  margin-bottom: 0.8rem;
+  font-weight: 700;
+}
+
+.books {
+  padding-bottom: 4rem;
+}
+
 .quotebook-page {
   width: 100%;
   min-height: 100vh;
@@ -890,7 +914,7 @@ img {
 @media (max-width: 480px) {
   .nav {
     padding: 1.2rem 1.2rem;
-    gap: 1.5rem;
+    gap: 1rem;
   }
 
   .nav a {
