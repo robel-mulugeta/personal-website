@@ -644,15 +644,6 @@ img {
   font: inherit;
 }
 
-.books__profile {
-  margin-bottom: 2rem;
-}
-
-.books__profile a {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 .books {
   padding-bottom: 4rem;
 }
