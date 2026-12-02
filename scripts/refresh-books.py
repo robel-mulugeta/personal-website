@@ -144,13 +144,15 @@ def refresh():
     for book in sorted(books, key=lambda entry: entry["title"].casefold()):
         resolve_missing_metadata(book)
         book_id = book["id"]
+        if book_id == "18050143":  # Zero to One by Peter Thiel
+            continue
         title = escape(book["title"])
         author = escape(book["author"])
         lines.append(
             f'        <li><a href="https://www.goodreads.com/book/show/{book_id}">{title}</a> by {author}</li>'
         )
     lines.append("      </ul>")
-    print(f"Imported {len(books)} books")
+    print(f"Published {len(lines) - 2} of {len(books)} Goodreads books")
 
     page = PAGE.read_text(encoding="utf-8")
     before, rest = page.split(START, 1)
