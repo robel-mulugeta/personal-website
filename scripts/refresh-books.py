@@ -17,7 +17,7 @@ PAGE = Path(__file__).resolve().parents[1] / "books" / "index.html"
 CATEGORIES = Path(__file__).with_name("book-categories.json")
 SHELVES = ("currently-reading", "read", "to-read")
 SORTS = ("title", "author", "avg_rating", "num_pages", "date_pub", "isbn", "num_ratings")
-EXCLUDED_BOOK_IDS = {"108428", "18050143", "19484387", "205369", "25330108", "33673918", "39859874", "52979663", "635635", "66933"}
+EXCLUDED_BOOK_IDS = {"108428", "18050143", "19484387", "205369", "25330108", "32828189", "33673918", "39859874", "52979663", "635635", "66933"}
 START = "      <!-- Goodreads books start -->"
 END = "      <!-- Goodreads books end -->"
 
