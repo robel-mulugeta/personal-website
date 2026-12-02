@@ -143,6 +143,8 @@ def refresh():
     books = load_shelves()
     lines = ['      <ul class="investments__list">']
     for book in sorted(books, key=lambda entry: entry["title"].casefold()):
+        if "prison abolition" in " ".join(book["title"].casefold().split()):
+            continue
         resolve_missing_metadata(book)
         book_id = book["id"]
         if book_id in EXCLUDED_BOOK_IDS:
