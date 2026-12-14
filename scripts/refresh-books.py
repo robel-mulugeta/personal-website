@@ -119,6 +119,10 @@ def load_shelves():
     return [book for shelf in shelves.values() for book in shelf.values()]
 
 
+class UnverifiedBook(ValueError):
+    pass
+
+
 def resolve_missing_metadata(book):
     if book.get("id") and book.get("author"):
         return
@@ -135,7 +139,7 @@ def resolve_missing_metadata(book):
     if len(exact_title) == 1:
         exact = exact_title
     if len(exact) != 1:
-        raise ValueError(f"Could not verify the Goodreads book ID and author for {book['title']}")
+        raise UnverifiedBook(f"Could not verify the Goodreads book ID and author for {book['title']}")
     book["id"] = exact[0]["bookId"]
     book["author"] = exact[0]["author"]["name"]
 
@@ -145,10 +149,16 @@ def refresh():
     categories = json.loads(CATEGORIES.read_text(encoding="utf-8"))
     category_by_id = {book_id: category for category, ids in categories.items() for book_id in ids}
     sections = {category: [] for category in (*categories, "Other Books")}
+    skipped = []
     for book in sorted(books, key=lambda entry: entry["title"].casefold()):
         if "prison abolition" in " ".join(book["title"].casefold().split()):
             continue
-        resolve_missing_metadata(book)
+        try:
+            resolve_missing_metadata(book)
+        except UnverifiedBook as error:
+            skipped.append(book["title"])
+            print(f"::warning title=Skipped Goodreads book::{error}. Skipping it.")
+            continue
         book_id = book["id"]
         if book_id in EXCLUDED_BOOK_IDS:
             continue
@@ -171,6 +181,8 @@ def refresh():
                 '      </section>',
             ])
     print(f"Published {sum(map(len, sections.values()))} of {len(books)} Goodreads books")
+    if skipped:
+        print(f"Skipped {len(skipped)} unverified: {', '.join(skipped)}")
 
     page = PAGE.read_text(encoding="utf-8")
     before, rest = page.split(START, 1)
