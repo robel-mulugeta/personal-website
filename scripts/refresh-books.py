@@ -6,11 +6,16 @@ from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
-from time import time_ns
+from time import sleep, time_ns
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlparse
 from urllib.request import urlopen
 
 
+LIVE_PAGE = "https://robelm.com/books/"
+FETCH_ATTEMPTS = 3
+# A refresh that loses more than this share of the live list is treated as a Goodreads glitch.
+MAX_DROP = 0.10
 PROFILE = "https://www.goodreads.com/user/show/77664693-robel"
 ENDPOINT = "https://www.goodreads.com/review/custom_widget/77664693"
 PAGE = Path(__file__).resolve().parents[1] / "books" / "index.html"
@@ -64,8 +69,17 @@ class GoodreadsWidget(HTMLParser):
 
 
 def fetch(url):
-    with urlopen(url, timeout=30) as response:
-        return response.read().decode("utf-8")
+    for attempt in range(1, FETCH_ATTEMPTS + 1):
+        try:
+            with urlopen(url, timeout=30) as response:
+                return response.read().decode("utf-8")
+        except HTTPError as error:
+            if (error.code != 429 and error.code < 500) or attempt == FETCH_ATTEMPTS:
+                raise
+        except (URLError, TimeoutError, ConnectionError):
+            if attempt == FETCH_ATTEMPTS:
+                raise
+        sleep(2 ** attempt)
 
 
 def fetch_books(request):
@@ -144,7 +158,7 @@ def resolve_missing_metadata(book):
     book["author"] = exact[0]["author"]["name"]
 
 
-def refresh():
+def build_book_list():
     books = load_shelves()
     categories = json.loads(CATEGORIES.read_text(encoding="utf-8"))
     category_by_id = {book_id: category for category, ids in categories.items() for book_id in ids}
@@ -180,14 +194,55 @@ def refresh():
                 '        </ul>',
                 '      </section>',
             ])
-    print(f"Published {sum(map(len, sections.values()))} of {len(books)} Goodreads books")
+    published = sum(map(len, sections.values()))
+    print(f"Found {published} of {len(books)} Goodreads books to publish")
     if skipped:
         print(f"Skipped {len(skipped)} unverified: {', '.join(skipped)}")
+    return "\n".join(lines), published
 
-    page = PAGE.read_text(encoding="utf-8")
+
+def split_page(page):
     before, rest = page.split(START, 1)
-    _, after = rest.split(END, 1)
-    PAGE.write_text("\n".join([before + START, *lines, END + after]), encoding="utf-8")
+    block, after = rest.split(END, 1)
+    return before, block.strip("\n"), after
+
+
+def count_books(block):
+    return block.count("<li>")
+
+
+def write_book_list(block):
+    before, _, after = split_page(PAGE.read_text(encoding="utf-8"))
+    PAGE.write_text("\n".join([before + START, block, END + after]), encoding="utf-8")
+
+
+def live_book_list():
+    try:
+        return split_page(fetch(LIVE_PAGE))[1]
+    except Exception as error:
+        print(f"Could not read the live reading list: {error}")
+        return None
+
+
+def warn(message):
+    print(f"::warning title=Goodreads refresh::{message}")
+
+
+def refresh():
+    _, saved, _ = split_page(PAGE.read_text(encoding="utf-8"))
+    live = live_book_list()
+    current, source = (live, "currently on robelm.com") if live else (saved, "saved in the repository")
+    try:
+        block, published = build_book_list()
+        if published < count_books(current) * (1 - MAX_DROP):
+            raise ValueError(f"Goodreads gave {published} books but {count_books(current)} are {source}")
+    except Exception as error:
+        write_book_list(current)
+        warn(f"{error}. Kept the {count_books(current)} books {source}.")
+        return False
+    write_book_list(block)
+    print(f"Published {published} Goodreads books")
+    return True
 
 
 if __name__ == "__main__":
